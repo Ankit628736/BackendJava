@@ -57,11 +57,36 @@ pipeline {
                 bat 'docker info'
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                dir('StudentDatabase') {
+                    echo 'Building Docker image'
+                    bat 'docker build -t student-database:latest .'
+                }
+            }
+        }
+
+        stage('Docker Run') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'studentdb-db-password',
+                        variable: 'DB_PASSWORD'
+                    )
+                ]) {
+                    bat '''
+                        docker rm -f student-app-jenkins 2>NUL
+                        docker run -d --name student-app-jenkins -p 8082:8080 -e DB_URL=jdbc:postgresql://host.docker.internal:5434/StudentDB -e DB_USERNAME=postgres -e DB_PASSWORD="%DB_PASSWORD%" student-database:latest
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build, JUnit tests and Docker check completed successfully!'
+            echo 'Build, tests, Docker image creation and deployment completed successfully!'
         }
 
         failure {
