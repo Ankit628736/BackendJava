@@ -49,11 +49,19 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Check') {
+            steps {
+                echo 'Checking Docker availability'
+                bat 'docker --version'
+                bat 'docker info'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build and JUnit tests completed successfully!'
+            echo 'Build, JUnit tests and Docker check completed successfully!'
         }
 
         failure {
