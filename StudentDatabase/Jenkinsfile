@@ -1,0 +1,54 @@
+
+pipeline {
+    agent any
+
+    tools {
+        jdk 'JDK21'
+    }
+
+    environment {
+        MAVEN_OPTS = '-Xmx1024m'
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Checking out source code from GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                dir('StudentDatabase') {
+                    bat 'mvnw.cmd clean compile'
+                }
+            }
+        }
+
+        stage('JUnit Tests') {
+            steps {
+                dir('StudentDatabase') {
+                    bat 'mvnw.cmd test'
+                }
+            }
+
+            post {
+                always {
+                    junit 'StudentDatabase/target/surefire-reports/*.xml'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build and JUnit tests completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the Jenkins console output.'
+        }
+    }
+}
