@@ -8,6 +8,8 @@ pipeline {
 
     environment {
         MAVEN_OPTS = '-Xmx1024m'
+        DB_URL = 'jdbc:postgresql://localhost:5434/StudentDB'
+        DB_USERNAME = 'postgres'
     }
 
     stages {
@@ -30,7 +32,14 @@ pipeline {
         stage('JUnit Tests') {
             steps {
                 dir('StudentDatabase') {
-                    bat 'mvnw.cmd test'
+                    withCredentials([
+                        string(
+                            credentialsId: 'studentdb-db-password',
+                            variable: 'DB_PASSWORD'
+                        )
+                    ]) {
+                        bat 'mvnw.cmd test'
+                    }
                 }
             }
 
